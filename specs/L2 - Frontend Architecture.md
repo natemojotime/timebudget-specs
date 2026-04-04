@@ -1,3 +1,5 @@
+> **Spec Layer:** L2 — Clarification | [Spec Index](README.md)
+
 # Frontend Architecture Design
 
 **Multi-Platform Frontend Architecture for Time Budget**

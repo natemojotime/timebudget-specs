@@ -1,3 +1,5 @@
+> **Spec Layer:** L2 — Clarification | [Spec Index](README.md)
+
 # Backend Architecture Design
 
 **Phase 2 - Detailed Backend Design for Time Budget App**

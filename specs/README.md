@@ -1,0 +1,34 @@
+# Time Budget — Spec Index
+
+This folder contains all specifications for the Time Budget app, organized by layer.
+
+---
+
+## Layer Model
+
+| Layer | Purpose | Files |
+|---|---|---|
+| **L1 — Core Spec** | Strategic intent: the *what* and *why*. No implementation details. | `L1 - Core Specification.md` |
+| **L2 — Clarification** | Tactical answers to questions raised by the AI during implementation. | `L2 - Backend Architecture.md`, `L2 - Frontend Architecture.md` |
+| **Decision** | Modular, swappable architectural decisions (e.g., tech stack, storage strategy). | See below |
+
+An AI agent should be able to re-implement the app from scratch by reading all files in this folder, regardless of target tech stack.
+
+---
+
+## Files
+
+### L1: Core Specification
+- [`L1 - Core Specification.md`](L1%20-%20Core%20Specification.md) — Full product definition: features, data model, behaviors, and constraints. Start here.
+
+### L2: Clarification Layers
+- [`L2 - Backend Architecture.md`](L2%20-%20Backend%20Architecture.md) — Event sourcing, CQRS, GraphQL schema, projections, auth, conflict resolution, offline sync, and recurrence rule model.
+- [`L2 - Frontend Architecture.md`](L2%20-%20Frontend%20Architecture.md) — All four platform implementations (Web, iOS/macOS, Android, Windows/Linux), screen requirements, CQRS data flow, offline strategy, and timer implementation.
+
+### Decisions
+- [`Decision - Data Architecture.md`](Decision%20-%20Data%20Architecture.md) — Event sourcing + CQRS, PostgreSQL projections, cold event storage, SQLite local state, offline conflict strategy.
+- [`Decision - Backend Stack.md`](Decision%20-%20Backend%20Stack.md) — C#/ASP.NET Core, HotChocolate, GraphQL subscriptions.
+- [`Decision - Frontend Stacks.md`](Decision%20-%20Frontend%20Stacks.md) — React/TypeScript (web), SwiftUI (iOS/macOS), Jetpack Compose (Android), AvaloniaUI (Windows/Linux).
+- [`Decision - Cloud Hosting.md`](Decision%20-%20Cloud%20Hosting.md) — AWS.
+- [`Decision - Authentication.md`](Decision%20-%20Authentication.md) — Google/Microsoft/Apple OAuth, email/password, MFA.
+- [`Decision - ID Format.md`](Decision%20-%20ID%20Format.md) — ULIDs with entity-type prefixes.

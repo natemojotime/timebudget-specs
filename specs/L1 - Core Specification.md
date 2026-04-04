@@ -1,3 +1,5 @@
+> **Spec Layer:** L1 — Core Specification | [Spec Index](README.md)
+
 # Time Budget
 
 This is a todo app that lets you track time against tasks.
@@ -38,17 +40,8 @@ This is a todo app that lets you track time against tasks.
 - We should support highly complex recurring triggers for tasks, such as "Every Saturday of the first full weekend of the month", "the week before Christmas," or even track arbitrary events that we can click a button to indicate the event happened, such as "The power went out" triggers tasks to turn off the computers and then turn off the UPS's.
 - The app should be able to enter planning mode, in which you schedule future tasks of various kinds to various levels of "future."
 - There should be goals like "I want to check the vehicle oil every weekend," and we should see those goals and how we are progressing towards them in planning mode. I.e. are we doing it every month? Every three weeks? I want to see a graph of it improving vs. the goal. Goals capture the difference between what we *want* the recurrence / trigger to be for a task vs. when it actually *happened*. A goal is linked to an activity template and defines a desired recurrence; progress is measured as actual completion frequency vs. desired frequency over a rolling window.
-- The app will use event sourcing and CQRS. It's important that the app not lose historical data and be able to recover from bad code being shipped. It should support an audit trail essentially.
-- Since we're using event sourcing, we should implement projections to update read models in PostgreSQL. The events don't need to be stored in PostgreSQL; the main concern here is that I want to keep old events around for auditing purposes, but I don't want to pay a lot to store data that is only used rarely. Auditing data won't be part of the normal API. It's okay if I have to drop down to python / duckdb to extract events.
-- We should support offline editing, but when that happens the conflict should be a first-class object, including support for it in the UI. We should suggest a resolution to the conflict that is generated using an LLM. Do not use CRDTs or anything fancy.
-- Local state in each frontend should be kept in a SQLite database.
-- The backend must be implemented in C# with ASP.NET Core and HotChocolate for GraphQL. Use subscriptions where applicable.
-- We should support login with Google, Microsoft, Apple and email / password. We should support MFA.
-- There should be multiple frontends:
-  - Web frontend (React/TypeScript) — primary current implementation providing core task management functionality across platforms
-  - SwiftUI frontend for macOS and iOS — enables native triggers (e.g., first login of the day, proximity-based tasks)
-  - Jetpack Compose frontend for Android — with similar native trigger support
-  - AvaloniaUI frontend for Windows and Linux
-  - Each frontend implements the same backend-agnostic architecture (CQRS, optimistic updates, local event queue, offline support) while taking advantage of platform-specific capabilities
-- We should use AWS for hosting
-- Use ULIDs for IDs.
+- The app must not lose historical data. All state changes must be auditable and the system must be able to recover from bad code being shipped. See [Decision - Data Architecture.md](Decision%20-%20Data%20Architecture.md).
+- Offline editing is supported. When two devices diverge, the conflict is a first-class object with full UI support and AI-generated resolution suggestions. See [Decision - Data Architecture.md](Decision%20-%20Data%20Architecture.md).
+- Login is supported via social providers, email/password, and MFA. See [Decision - Authentication.md](Decision%20-%20Authentication.md).
+- There should be multiple frontends targeting web, iOS/macOS, Android, and Windows/Linux. Each frontend implements the same backend-agnostic architecture (optimistic updates, local event queue, offline support) while taking advantage of platform-specific capabilities such as native triggers, background sync, and platform notifications. See [Decision - Frontend Stacks.md](Decision%20-%20Frontend%20Stacks.md).
+- See [Decision - Backend Stack.md](Decision%20-%20Backend%20Stack.md), [Decision - Cloud Hosting.md](Decision%20-%20Cloud%20Hosting.md), and [Decision - ID Format.md](Decision%20-%20ID%20Format.md) for infrastructure and implementation choices.
