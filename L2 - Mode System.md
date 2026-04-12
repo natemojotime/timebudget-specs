@@ -128,3 +128,39 @@ When a mode instance ends, the app displays a return summary before resuming nor
 - Option to enter Planning Mode immediately to triage and reschedule in bulk
 
 After the user acknowledges the return summary, the app resumes normal operation.
+
+---
+
+## 9. Mode Entry/Exit Checklists
+
+A mode type can define **entry task templates** and **exit task templates** — ordered lists of task blueprints that are materialized into real tasks when the mode transitions.
+
+- **Entry templates** are instantiated when the mode instance starts (e.g., "Shut down computers", "Turn off UPS" when Power Outage begins).
+- **Exit templates** are instantiated when the mode instance ends (e.g., "Restore computers", "Check clock resets" when Power Outage ends).
+
+Materialized tasks are fully independent once created. They behave like any other task — they can be completed, cancelled, or modified without affecting the mode. If the mode ends before entry tasks are completed, those tasks remain in the user's task list and must be explicitly cancelled by the user.
+
+The AI chatbot is the primary interface for configuring entry and exit templates on a mode type.
+
+---
+
+## 10. Mode Triggers
+
+Modes can be activated and deactivated in four ways:
+
+| Trigger Type | Description |
+|---|---|
+| **Manual** | User explicitly enters or exits a mode via the Mode Configuration Screen or AI chatbot |
+| **Scheduled** | Mode has a configured start time and optional end time, with optional recurrence |
+| **Location** | Mode activates when the device enters a geofence and deactivates on exit (or vice versa) |
+| **Rules Engine** | Mode entry/exit is governed by conditions evaluated against data feeds (see [L2 - Data Feeds & Rules Engine.md](L2%20-%20Data%20Feeds%20%26%20Rules%20Engine.md)) |
+
+### Platform Focus Mode Sync (iOS and macOS only)
+
+A mode type can be linked to a platform Focus Mode. The sync is bidirectional:
+- When the linked platform Focus activates, the timebudget mode activates.
+- When the timebudget mode activates, the linked platform Focus activates.
+
+The same applies on deactivation in both directions.
+
+Android's Focus Mode (Digital Wellbeing) does not expose a public API for third-party integration. Windows and Linux have no equivalent system-wide Focus concept. Platform Focus sync is therefore only supported on iOS and macOS.

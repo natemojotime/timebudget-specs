@@ -24,6 +24,8 @@ An AI agent should be able to re-implement the app from scratch by reading all f
 ### L2: Clarification Layers
 - [`L2 - Backend Architecture.md`](L2%20-%20Backend%20Architecture.md) — Event sourcing, CQRS, GraphQL schema, projections, auth, conflict resolution, offline sync, and recurrence rule model.
 - [`L2 - Frontend Architecture.md`](L2%20-%20Frontend%20Architecture.md) — All four platform implementations (Web, iOS/macOS, Android, Windows/Linux), screen requirements, CQRS data flow, offline strategy, and timer implementation.
+- [`L2 - Mode System.md`](L2%20-%20Mode%20System.md) — Mode types, activity behaviors, stacking semantics, habit streaks, auto-detection, configuration screen, return summary, entry/exit checklists, and mode triggers including platform Focus Mode sync.
+- [`L2 - Data Feeds & Rules Engine.md`](L2%20-%20Data%20Feeds%20%26%20Rules%20Engine.md) — Available data feeds (weather, location, calendar, time, manual events, platform Focus), rules engine expression model, weather location resolution, and relationship to task triggers vs. mode triggers.
 
 ### Decisions
 - [`Decision - Data Architecture.md`](Decision%20-%20Data%20Architecture.md) — Event sourcing + CQRS, PostgreSQL projections, cold event storage, SQLite local state, offline conflict strategy.
