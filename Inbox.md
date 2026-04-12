@@ -1,7 +1,3 @@
-Do we support tracking land savings? TBH money is so important that I think we ought to integrate with finicity or plaid to track spending. "Don't eat out at restaurants too frequently" can be tracked this way I think. How should this integration work? I would like there to be a monthly recurring task for saving $1000 for buying land in the country. But what if I can only save $500 one month? What if I have a big tax refund and save most 
-
-
-
 I wonder if there's value in splitting the concept of a task being scheduled into two concepts: the task is scheduled for today, and in the morning when I'm looking at my checklist, I press a button the task that says, "Yes, I plan to do this today." This could be layered--i.e. it could happen on a weekly and / or daily basis. I think I already have the ability to track how often I want to do something vs. how much I plan to do something, and track progress towards that goal, right? Could this blend in with that feature? The goal here is that usually people usually at some point look at their checklist and think about the next couple things to do and plan in their heads how they're going to do them. That point is a common time to realize you need to break up a task further, or there's an additional pre-req, or there are undocumented dependencies (e.g. Joe's wife had a baby, I shouldn't talk to him about X Y or Z right now, he's busy). I should be able to arbitrary reschedule / snooze tasks.
 
 
@@ -11,10 +7,6 @@ I like the idea of an inbox. Maybe the inbox should be a smart label that always
 
 
 I like the idea of giving feedback about estimated vs. actual time spent. Let's go ahead and add this to the spec. Also, when a task is taking much longer than planned, the UI should start prompting the user about that task. Why is it taking longer? This will feed into metadata, which feeds into our estimation engine. When the user is estimating a task, we should prompt for "estimated metadata" for key variables so that we can suggest a more accurate estimate. And if, during estimation, the user says something like "No, I know you're suggesting it'll take X amount of time, but I don't think that's correct; it'll take Y amount of time" then we should prompt for why the user thinks that is the case. Their answer should feed additional estimated metadata which should be included in the estimation model for future estimates. The goal is over time to train the estimation model AND THE USER how long recurring or similar tasks take based on related factors. These related factors can be task-specific (e.g. rewiring this particular garage is going to take a lot longer than normal because there is a rat infestation) or state-based (e.g. rewiring this garage is going to take a lot longer because I'm having to stay on call because one of my tools broke and I'm having to do everything by hand). The first one is metadata that is specific to that task, and is something we should ask in the future every time we are estimating a garage rewiring project, the second one is a state that should be tracked by the user pressing a button saying that a tool is broken vs. it has been fixed / replaced.
-
-
-
-Tools should be tracked and integrated with the trip planning feature. If I have to go on a trip to my mother's house to fix a leak, I want to be able to tell the system that I need my plumbing tools (or I need a specific plumbing tool, not just "all my plumbing tools"), and that should result in me having a checklist to pack my plumbing tools into the vehicle before I leave. In fact the app should see leak in the title, suggest the tag Plumbing, and tell me that due to the tag plumbing they recommend I pack my plumbing tools. This is the level of AI integration that should be built into the app. I should be able to enter my vehicles into the app and it should keep track of which tools are in which vehicles. I should be able to say that vehicles are supposed to have X, Y and Z tools, and I should be able to check off a vehicle periodically, which means I have verified that all the tools that are supposed to be in that vehicle are actually there.
 
 
 
@@ -36,11 +28,11 @@ We do indeed need a habit stack UI. I've been thinking of visualizing this as a 
 
 
 
-I really like the idea of a daily review, weekly review of the checklist as described. After-action notes feeding metadata on the task should be supported regardless of whether we were early on completion, late, or just on time.
+I really like the idea of a daily review, weekly review of the checklist as described. After-action notes feeding metadata on the task should be supported regardless of whether we were early on completion, late, or just on time. Reviews should be a screen you enter, and you should be prompted to enter that screen on a daily or weekly basis (weekly by default, but you can change it in the settings). In the backend, we should record when the user actually enters the review screen, so we know the notification to do so was fulfilled and shouldn't be activated on other devices; but this is primarily a frontend concern.
 
 
 
-When it comes to the identity layer--I've often thought it would be cool if there was some sort of visualization of your progress specific to that identity. E.g. "I want to get ripped" might have a stable diffusion generative AI that takes a picture of the user and modifies it to show them ripped. And to visualize progress we show it like a coloring book and we progressively color it in, or something like that. This should be optional of course.
+When it comes to the identity layer--I've often thought it would be cool if there was some sort of visualization of your progress specific to that identity. E.g. "I want to get ripped" might have a stable diffusion generative AI that takes a picture of the user and modifies it to show them ripped. And to visualize progress we show it like a coloring book and we progressively color it in, or something like that. This should be optional of course. I feel like visualizations of progress will be an area I have a lot more thinking about, so in the main spec we should mention that there will be various options for visualizations, and we should have separate files for each kind of visualization. This is something I need to think about more, but not before we implement the app necessarily.
 
 
 
@@ -53,3 +45,11 @@ S3 files will be immutable (although they can be deleted if bad content was uplo
 
 
 It's important that the API of this app be easy to integrate with other apps. The GraphQL API should be the primary way this takes place.
+
+There are two integrations we will build eventually but I want to make sure these kinds of integrations are possible with this todo app:
+
+- Do we support tracking land savings? TBH money is so important that I think we ought to integrate with finicity or plaid to track spending. "Don't eat out at restaurants too frequently" can be tracked this way I think. How should this integration work? I would like there to be a monthly recurring task for saving $1000 for buying land in the country. But what if I can only save $500 one month? What if I have a big tax refund and save most of it for land?
+
+- Tools should be tracked and integrated with the trip planning feature. If I have to go on a trip to my mother's house to fix a leak, I want to be able to tell the system that I need my plumbing tools (or I need a specific plumbing tool, not just "all my plumbing tools"), and that should result in me having a checklist to pack my plumbing tools into the vehicle before I leave. In fact the app should see leak in the title, suggest the tag Plumbing, and tell me that due to the tag plumbing they recommend I pack my plumbing tools. This is the level of AI integration that should be built into the app. I should be able to enter my vehicles into the app and it should keep track of which tools are in which vehicles. I should be able to say that vehicles are supposed to have X, Y and Z tools, and I should be able to check off a vehicle periodically, which means I have verified that all the tools that are supposed to be in that vehicle are actually there.
+
+- I'm a bit iffy on whether we should include trip planning in this app or assume it will be implemented in a separate app that does trip planning and integrates with this todo app. Help me think through the pros and cons of each approach.
