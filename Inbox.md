@@ -48,3 +48,8 @@ I like the idea of these physical integrations. The only one I would add is that
 
 
 
+S3 files will be immutable (although they can be deleted if bad content was uploaded like a dick pic). This makes it easy for graphql subscriptions to show that a file was updated.
+
+
+
+It's important that the API of this app be easy to integrate with other apps. The GraphQL API should be the primary way this takes place.
