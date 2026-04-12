@@ -410,15 +410,78 @@ Mutations modify state and emit events:
 - `linkAccountToMyPerson(email) -> Person` — link existing account to current person (server-side only; no new data stored on device)
 - `unlinkAccountFromMyPerson(accountId) -> Boolean` — unlink account
 
+### Subscription Semantics
+
+Subscriptions deliver a **full entity snapshot** whenever any field of the subscribed entity changes. The snapshot shape is identical to the corresponding Query type — clients treat incoming subscription events exactly like query responses and replace their cached state with the incoming snapshot.
+
+**Core model:**
+- Subscribe to one or more entities (or all entities of a type within an account)
+- Whenever a domain event causes any field of that entity's read model to change, the server emits a new snapshot of the entity in its updated state
+- Clients do not need to track deltas or apply patches
+- The triggering event type is included in the payload for auditing and UI display
+
+**Transport:** Subscriptions are delivered over a persistent connection (WebSocket or equivalent long-lived protocol). The same bearer token used for queries applies. All authorization rules from the Query Root apply identically.
+
+**Subscription payload envelope:**
+
+Every subscription event includes:
+- `entity` — full snapshot of the entity (same shape as the corresponding Query type)
+- `triggeringEvent` — the domain event that caused the emission: `eventType` + `timestamp`
+- `version` — the aggregate version after this event
+
 ### Subscription Root
 
-Subscriptions push real-time updates via WebSocket:
+**Activity subscriptions:**
+- `activity(id: ID!) -> ActivitySubscriptionEvent` — fires whenever any field of a single activity changes
+- `accountActivities(accountId: ID!) -> ActivitySubscriptionEvent` — fires when any activity in the account is created, updated, or soft-deleted
+- `activeActivities(accountId: ID!) -> ActivitySubscriptionEvent` — fires when an activity enters or exits Active/Paused state, or is modified while in those states
 
-- `activityUpdated(activityId) -> Activity` — whenever an activity changes
-- `activityObservationRecorded(activityId) -> Activity` — new observation recorded
-- `habitUpdated(habitId) -> Habit` — whenever a habit changes
-- `conflictDetected() -> OfflineConflict` — new conflict detected
-- `activityTimerTick(activityId) -> ActivityTimerUpdate` — periodic timer updates (optional optimization; clients can compute locally instead)
+**Habit subscriptions:**
+- `habit(id: ID!) -> HabitSubscriptionEvent` — fires whenever any field of a single habit changes
+- `personHabits(personId: ID!) -> HabitSubscriptionEvent` — fires when any habit for the person changes, is created, or is downgraded
+
+**Observation subscriptions:**
+- `activityObservations(activityId: ID!) -> ActivityObservationSubscriptionEvent` — fires when a new observation is recorded for a delegated activity
+
+**Conflict subscriptions:**
+- `conflicts(accountId: ID!) -> ConflictSubscriptionEvent` — fires when a new conflict is detected or an existing conflict is resolved
+- `conflict(id: ID!) -> ConflictSubscriptionEvent` — fires when a specific conflict's state changes
+
+**Person/Account subscriptions:**
+- `myPerson() -> PersonSubscriptionEvent` — fires when accounts are linked/unlinked or person data changes
+- `myRunningActivities() -> MyRunningActivitiesSubscriptionEvent` — fires when any of the person's accounts starts, pauses, or completes an activity; cross-account activities are redacted per BUSY_ONLY rules (see Section 7)
+
+### Subscription Change Trigger Matrix
+
+Each subscription fires in response to specific domain events:
+
+| Domain Event | Subscription(s) Triggered |
+|---|---|
+| ActivityCreatedEvent | `accountActivities` |
+| ActivityStartedEvent | `activity`, `accountActivities`, `activeActivities`, `myRunningActivities` |
+| ActivityPausedEvent | `activity`, `accountActivities`, `activeActivities`, `myRunningActivities` |
+| ActivityResumedEvent | `activity`, `accountActivities`, `activeActivities`, `myRunningActivities` |
+| ActivityCompletedEvent | `activity`, `accountActivities`, `activeActivities`, `myRunningActivities` |
+| ActivityCancelledEvent | `activity`, `accountActivities` |
+| ActivityTerminatedEvent | `activity`, `accountActivities` |
+| ActivityRenamedEvent | `activity`, `accountActivities` |
+| ActivityDescriptionUpdatedEvent | `activity`, `accountActivities` |
+| ActivityMetadataUpdatedEvent | `activity`, `accountActivities` |
+| ActivityPrerequisiteAddedEvent | `activity`, `accountActivities` |
+| ActivityPrerequisiteRemovedEvent | `activity`, `accountActivities` |
+| ActivityInterruptedEvent | `activity`, `accountActivities`, `myRunningActivities` |
+| ActivityExtendedEvent | `activity`, `accountActivities` |
+| ActivityObservationRecordedEvent | `activity`, `activityObservations`, `accountActivities` |
+| ActivityRescheduledEvent | `activity`, `accountActivities` |
+| HabitCheckedEvent | `habit`, `personHabits` |
+| HabitMissedEvent | `habit`, `personHabits` |
+| ActivityUpgradedToHabitEvent | `personHabits` |
+| HabitDowngradedToActivityEvent | `habit`, `personHabits` |
+| ScheduleConflictDetectedEvent | `conflicts` |
+| ScheduleConflictResolvedEvent | `conflict`, `conflicts` |
+| ConcurrentMutationConflictDetectedEvent | `conflicts` |
+| ConcurrentMutationConflictResolvedEvent | `conflict`, `conflicts` |
+| AccountLinkedToPersonEvent | `myPerson`, `myRunningActivities` |
 
 ---
 
