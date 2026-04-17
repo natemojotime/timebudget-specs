@@ -96,7 +96,10 @@ The Mode Configuration Screen serves two purposes:
 ### Welcome-Back Flow (after absence or mode end)
 Triggered automatically after an auto-detected absence or when the user explicitly ends a mode.
 
+**Tone:** The welcome-back experience is warm and judgment-free. The app does not imply the user was lazy or irresponsible. Absences are treated as a normal part of life — the user may have been sick, on vacation, or dealing with a family emergency. The screen opens with a welcoming message, not a list of missed tasks.
+
 Displays:
+- A brief welcome-back message acknowledging the time away
 - Duration of the absence / mode period
 - Mode type selector: pick a template or name a custom type (pre-selected based on any type already set)
 - Whether the mode is still ongoing (still sick, still traveling) or has ended now
@@ -119,15 +122,17 @@ The AI chatbot is available within this screen to help configure behaviors quick
 
 ## 8. Return Summary
 
-When a mode instance ends, the app displays a return summary before resuming normal operation:
+When a mode instance ends, the app displays a return summary before resuming normal operation. The framing is a clean slate, not a guilt trip. Old overdue tasks are not dumped on the user — they are surfaced gently with easy options to dismiss or defer.
 
+Displays:
 - Activities that were Skipped during the mode, with options to reschedule or dismiss each
 - Activities that were Deferred, showing their new due dates with controls to adjust
-- Habits: streak value and sparkline showing the frozen period
+- Tasks that were auto-scheduled during the absence but never confirmed: presented with a bulk "Archive all" option so the user is not buried in stale planned work
+- Habits: streak value and sparkline showing the frozen period (neutral "skipped" band, not red)
 - Recurring activity next-instances so the user can verify the resumed schedule looks correct
 - Option to enter Planning Mode immediately to triage and reschedule in bulk
 
-After the user acknowledges the return summary, the app resumes normal operation.
+After the user acknowledges the return summary, the app resumes normal operation with a fresh state — the user is not confronted with a backlog of missed tasks on the Today screen.
 
 ---
 

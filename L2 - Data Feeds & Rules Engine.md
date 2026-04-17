@@ -46,7 +46,7 @@ A single feed value can appear in both a mode rule and a task trigger rule simul
 
 ## 3. Manual Events
 
-A manual event is a user-defined named state with two positions: **active** and **inactive**. The user creates a named event and presses a button to toggle it on or off.
+A manual event is a named state with two positions: **active** and **inactive**. The user creates a named event and presses a button to toggle it on or off. External apps registered with the integration API can also set and clear manual events programmatically (e.g., a trip planning app sets `Trip Active = true` when a trip starts, and users can write rules that respond to that state such as entering Travel mode).
 
 Manual events have an optional **estimated duration** — a hint displayed to the user suggesting when the state might resolve (e.g., "tools are usually repaired within a week"). The estimated duration is advisory; the user must manually confirm the state has ended. The app will surface a reminder when the estimated duration has elapsed.
 

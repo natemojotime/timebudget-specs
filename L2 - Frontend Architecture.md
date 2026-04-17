@@ -202,19 +202,39 @@ The main work interface. Shows tasks due today, ordered by user priority.
   - Pinned above content: "N conflict(s) need attention [Review →]"
   - Tapping navigates to conflict resolution
   - Auto-dismisses when resolved
-- **Due Today Section**
-  - Tasks with scheduledStart today OR matching active time blocks OR explicit deadline today
+- **Confirmed / Due Today Section**
+  - Tasks that are user-confirmed for today, ordered by priority
   - Rows support long-press drag handle on right edge to reorder within section
 - **Overdue Section**
   - Tasks with due dates in the past
-  - Same drag-to-reorder as Due Today
+  - Same drag-to-reorder as Confirmed section
+- **Unconfirmed Section** (de-emphasized, below the fold)
+  - Auto-scheduled tasks that the user has not yet committed to
+  - Visually subdued compared to the confirmed section (e.g., lower contrast, collapsed by default)
+  - Each row has a **Confirm** button to move the task into the Confirmed section
+  - Does not require immediate attention; the user triages this section during morning or weekly triage
 - **Habits Strip** (web and native only, positioned above tab bar on web)
   - Horizontal scrollable row of habit chips
-  - Each chip: habit name, current streak (fire emoji + count), "X" button to mark broken
+  - Each chip: habit name, current streak, "X" button to mark broken
   - Tapping chip navigates to Habits screen
+- **Shadow Task** (shown when confirmed task list is large enough to cause decision fatigue)
+  - A special row labeled "Organize my tasks" that is not persisted to the backend
+  - Tapping it materializes the shadow task as a real in-progress activity and opens Planning Mode
+  - If ignored, it does not accumulate as a missed task across days
 - **FAB (Floating Action Button)**
   - "+" button in bottom-right corner
   - Opens sheet/dialog for creating new task or time block
+
+**Display Modes:**
+The Today Screen supports three display modes to manage decision fatigue:
+
+| Mode | Description |
+|---|---|
+| **Full List** | All confirmed tasks (default) |
+| **Quick Batch** | A curated short list (e.g., 3–5 highest-priority confirmed tasks) |
+| **Just One Thing** | Only the single highest-priority confirmed task |
+
+The user switches modes via a control at the top of the screen. The selected mode persists until changed. Display modes apply only to the Confirmed section; the Unconfirmed section is always present but collapsed.
 
 **Drag-to-Reorder:**
 - Long-press drag handle to move task within its section
@@ -225,6 +245,21 @@ The main work interface. Shows tasks due today, ordered by user priority.
 - scheduledStart falls on today, OR
 - Matches taskFilter of an active time block, OR
 - Explicit deadline is today
+
+### Inbox Screen
+
+Landing zone for uncategorized tasks.
+
+**Layout:**
+- Full-screen task list showing all tasks in the Inbox list
+- Same row format as All Tasks (name, status, due date, time spent)
+- Tap to open task detail
+- Each row has a quick-assign control to move the task to a specific list
+
+**Purpose:**
+New tasks created without an explicit list assignment land here. The Inbox is the first stop in the triage workflow. Users are expected to periodically clear the Inbox by assigning tasks to appropriate lists or deleting them.
+
+---
 
 ### All Tasks Screen
 
@@ -267,9 +302,12 @@ Habit management and monitoring.
 **Layout:**
 - Habit list with:
   - Name
-  - "X day streak" metric (primary metric for habits)
-  - 30-day sparkline (green = done, red = broken, gray = future)
+  - Primary metric: streak value or most-positive recent framing (see Positive Framing below)
+  - Formation progress bar (stages: Planned → Building Habit → Locked In)
+  - 30-day sparkline (green = done, red = broken, gray = skipped-in-mode, gray = future)
   - "I didn't do this today" button (inverted check semantics)
+- Habit Stacking view (accessible via button or tab)
+  - Hexagonal grid showing habit anchor relationships (see [Decision - Habit Stacking UI.md](Decision%20-%20Habit%20Stacking%20UI.md))
 - Downgraded Habits section
   - Habits broken and converted back to tasks
   - "Restore as habit" action per row
@@ -279,8 +317,58 @@ Habit management and monitoring.
 - Tap sparkline to see daily history
 - Tap to open detail view
 
+**Positive Framing Rules:**
+
+Rather than displaying the most recent (potentially discouraging) data, the app selects the most favorable factual metric from these candidates, in priority order:
+
+1. Current streak (if > 0)
+2. Completion rate over the last 30 days (if better than the last 7 days)
+3. Completion rate over the last 7 days
+4. Days since last completion ("Last done X days ago")
+5. If none of the above is positive: show only the formation progress bar
+
+"On pause" or "taking a break" language is used only when a mode (Vacation, Sick, etc.) was active during the gap — not just because the user missed some days.
+
+**Formation Progress Bar Stages:**
+
+| Stage | Trigger |
+|---|---|
+| Planned | Habit exists but streak = 0 |
+| Building Habit | Streak > 0 but < ~14 days |
+| Locked In | Streak ≥ ~14 days of consistent behavior |
+
+The exact threshold for "Locked In" is configurable in settings (default: 14 days).
+
 **Note on Habits:**
 Habits use inverted check semantics: you check a habit when you *didn't* do it, to acknowledge the break. This encourages positive action ("I did the thing") over failure tracking.
+
+### Review Screen
+
+Structured reflection on completed work and upcoming plans.
+
+**Entry Points:**
+- Push notification / prompt at the configured cadence (weekly by default)
+- Manual entry via navigation
+- After returning from a mode (optional link from Return Summary)
+
+**Layout:**
+- **Completed Since Last Review**
+  - List of tasks completed since the last review session
+  - Each row: task name, actual time, estimated time, over/under indicator
+  - Tap to add an after-action note (stored as task metadata)
+- **Missed / Deferred**
+  - Tasks that were scheduled during the review period but not completed
+  - Options: reschedule, dismiss, or archive
+- **Habit Summary**
+  - Sparkline per habit for the review period
+  - Formation progress bar
+- **Goal Progress**
+  - For each linked goal: actual vs. desired frequency over the review window
+- **Enter Planning Mode**
+  - Button to transition directly into Planning Mode for the next period
+
+**Backend Behavior:**
+When the user enters the Review Screen, the backend records a `ReviewSessionStartedEvent` with a timestamp. This event is used to suppress the review prompt on all other devices until the next cadence fires.
 
 ### Settings Screen
 

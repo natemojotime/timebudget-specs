@@ -173,6 +173,15 @@ Activities represent work items or time blocks.
 **ActivityExtendedEvent** — fired when an activity runs over its allocated time
 - Allows tracking of activities that go longer than planned
 
+**ActivityConfirmedForTodayEvent** — fired when the user explicitly commits to doing a task today
+- Key fields: activityId, confirmedDate (the calendar date; always today when fired from the UI), accountId
+- Appends confirmedDate to the activity's confirmedDates list; drives the Confirmed vs. Unconfirmed sections on the Today Screen
+- The UI only permits confirming for the current date; confirmedDate is included in the event for auditability
+
+**ReviewSessionStartedEvent** — fired when the user enters the Review Screen
+- Key fields: accountId, personId, startedAt
+- Used to suppress the review prompt across all devices until the next cadence
+
 **ActivityObservationRecordedEvent** — fired for activities with `trackingMode = observation`
 - Key fields: activityId, observedAt (when the state was observed, may be backdated), observedState (not_started, in_progress, paused, completed), recordedByPersonId (person who recorded it), note (optional context)
 - Supports delegation scenarios: a parent records a child's task progress without the child having a timer running
@@ -519,6 +528,9 @@ The main projection for activities with the following fields:
 | taskFilter | JSON | for time blocks: which activities to show |
 | tags | string[] | activity tags |
 | metadata | JSON | custom key-value metadata |
+| confirmedDates | Date[] | dates on which the user explicitly committed to doing this task; the Today Screen checks whether today is in this list to determine Confirmed vs. Unconfirmed placement |
+| location | string | optional location name or coordinates used for geofence triggers |
+| estimationMetadata | JSON | task-specific estimation factors recorded by the user |
 | sortOrder | int | manual ordering within UI sections (client-writable in read model) |
 | createdAt | timestamp | creation time |
 | updatedAt | timestamp | last update |
@@ -595,6 +607,14 @@ Tracks state snapshots for observation-mode activities:
 | recordedByPersonId | ULID | person who recorded (may not have an account) |
 | note | string | optional context |
 | createdAt | timestamp | creation |
+
+---
+
+## 4b. File Storage
+
+Files uploaded by users (e.g., scanned documents, task attachments) are stored in S3 as **immutable objects**. A file is never overwritten in place — replacing a file creates a new S3 object with a new key; the old object is retained. This simplifies GraphQL subscription semantics: a changed file URL in a subscription payload unambiguously signals a new version.
+
+Files may be deleted only for content policy violations (e.g., prohibited content). In all other cases, file history is preserved alongside event history.
 
 ---
 
